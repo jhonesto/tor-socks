@@ -33,3 +33,11 @@ jobs:
           push: true
           pull: true
           tags: jhonesto/tor-socks:latest
+
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: jhonesto
+          password: ${{ secrets.DOCKERHUB }}
+          repository: jhonesto/tor-socks
+          readme-filepath: ./README.md
