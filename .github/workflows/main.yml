@@ -1,24 +1,35 @@
 name: Docker Image CI
 
 on:
+  workflow_dispatch:
   schedule: 
     - cron: "0 3 * * 3"
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Build the Docker image
-      run: |
-        cp ${{ github.workspace }}/LICENSE ${{ github.workspace }}/build
-        cd ${{ github.workspace }}/build
-        docker build . -t jhonesto/tor-socks
-    
-    - name: Push to dockerhub registry
-      run: |
-        echo "${{ secrets.DOCKERHUB }}" | docker login -u jhonesto --password-stdin 
-        docker push jhonesto/tor-socks:latest
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: jhonesto
+          password: ${{ secrets.DOCKERHUB }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./build
+          platforms: linux/amd64,linux/arm64
+          push: true
+          pull: true
+          tags: jhonesto/tor-socks:latest
